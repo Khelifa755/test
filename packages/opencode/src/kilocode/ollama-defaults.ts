@@ -1,8 +1,8 @@
 // kilocode_change - new file
 
 /** Shared Ollama-first defaults for repo config, global seed, and postinstall setup. */
-export const OLLAMA_DEFAULT_MODEL = "minimax-m3:cloud"
-export const OLLAMA_DEFAULT_SMALL = "gemma4:31b-cloud"
+export const OLLAMA_DEFAULT_MODEL = "qwen2.5-coder:14b"
+export const OLLAMA_DEFAULT_SMALL = "qwen2.5-coder:14b"
 
 export const OLLAMA_DEFAULT_BASE =
   typeof process !== "undefined" && process.platform === "win32"

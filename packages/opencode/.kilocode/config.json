@@ -1,0 +1,11 @@
+{
+  "$schema": "https://kilo.ai/config.json",
+  "model": "openrouter/openai/gpt-oss-120b:free",
+  "small_model": "openrouter/openai/gpt-oss-120b:free",
+  "provider": {
+    "openrouter": {
+      "name": "OpenRouter",
+      "enabled": true
+    }
+  }
+}

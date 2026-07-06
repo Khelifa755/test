@@ -1215,6 +1215,34 @@ it.instance(
   },
 )
 
+it.instance(
+  "openrouter lists gpt-oss-120b:free as a usable free model",
+  Effect.gen(function* () {
+    yield* set("OPENROUTER_API_KEY", "test-api-key")
+    const providers = yield* list
+    const openrouter = providers[ProviderID.openrouter]
+    expect(openrouter).toBeDefined()
+    const model = openrouter.models["openai/gpt-oss-120b:free"]
+    expect(model).toBeDefined()
+    expect(model.api.url).toBe("https://openrouter.ai/api/v1")
+    expect(model.capabilities.toolcall).toBe(true)
+  }),
+  {
+    config: {
+      provider: {
+        openrouter: {
+          models: {
+            "openai/gpt-oss-120b:free": {
+              name: "gpt-oss-120b (free)",
+              tool_call: true,
+            },
+          },
+        },
+      },
+    },
+  },
+)
+
 test("mode cost preserves over-200k pricing from base model", () => {
   const provider = {
     id: "openai",

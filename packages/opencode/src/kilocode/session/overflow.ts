@@ -91,7 +91,6 @@ export namespace KiloSessionOverflow {
   ) {
     if (!enabled(input)) return false
     const stats = "tokens" in input ? input : measure(input)
-    if (stats.continuation) return false
     const tokens = "tokens" in stats ? stats.tokens : stats.normalized
     return tokens >= limit(input)
   }

@@ -284,6 +284,16 @@ export const layer = Layer.effect(
       const subtasks = firstUser.parts.filter((p): p is MessageV2.SubtaskPart => p.type === "subtask")
       const onlySubtasks = subtasks.length > 0 && firstUser.parts.every((p) => p.type === "subtask")
 
+      // kilocode_change start - derive title locally to avoid an extra cloud LLM call per session
+      const derived = KiloSessionPrompt.localTitle(input.history)
+      if (derived) {
+        yield* sessions
+          .setTitle({ sessionID: input.session.id, title: derived })
+          .pipe(Effect.catchCause((cause) => elog.error("failed to set local title", { error: Cause.squash(cause) })))
+        return
+      }
+      // kilocode_change end
+
       const ag = yield* agents.get("title")
       if (!ag) return
       const mdl = ag.model
@@ -1375,6 +1385,7 @@ export const layer = Layer.effect(
       // kilocode_change end
       // kilocode_change — cache environment details per turn (prompt caching)
       const envCache: KiloSessionPrompt.EnvCache = {}
+      const systemCache: KiloSessionPrompt.SystemCache = {}
       closeReasons.delete(sessionID) // kilocode_change
       let compactionAttempts = 0 // kilocode_change - cap compaction attempts per turn to avoid infinite loops
       const ctx = yield* InstanceState.context
@@ -1638,11 +1649,16 @@ export const layer = Layer.effect(
           // kilocode_change end
 
           // kilocode_change start - persistently prune stale tool outputs when payload is already large
-          const [skills, env, instructions] = yield* Effect.all([
-            sys.skills(agent),
-            sys.environment(model, lastUser.editorContext), // kilocode_change
-            instruction.system().pipe(Effect.orDie),
-          ])
+          const system = yield* KiloSessionPrompt.systemBlocks({
+            cache: systemCache,
+            lastUser,
+            load: () =>
+              Effect.all([
+                sys.skills(agent),
+                sys.environment(model, lastUser.editorContext),
+                instruction.system().pipe(Effect.orDie),
+              ]),
+          })
           let modelMsgs = yield* MessageV2.toModelMessagesEffect(msgs, model)
           const size = Buffer.byteLength(JSON.stringify(modelMsgs))
           if (size > REQUEST_PRUNE_BYTES) {
@@ -1658,7 +1674,6 @@ export const layer = Layer.effect(
             if (nextSize > REQUEST_PRUNE_BYTES) log.warn("payload still large after pruning", { size: nextSize })
           }
           // kilocode_change end
-          const system = [...env, ...instructions, ...(skills ? [skills] : [])]
           const format = lastUser.format ?? { type: "text" as const }
           if (format.type === "json_schema") system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT)
           const result = yield* handle.process({

@@ -5,12 +5,22 @@
   // },
   "model": "ollama/minimax-m3:cloud",
   "small_model": "ollama/gemma4:31b-cloud",
-  "enabled_providers": ["ollama"],
+  "enabled_providers": ["ollama", "openrouter"],
   "disabled_providers": ["kilo"],
   "provider": {
     "ollama": {
       "options": {
         "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "qwen3.5:2b": { "reasoning": false }
+      }
+    },
+    "openrouter": {
+      "models": {
+        "poolside/laguna-xs-2.1:free": {
+          "name": "Poolside Laguna XS 2.1 (free)"
+        }
       }
     }
   },

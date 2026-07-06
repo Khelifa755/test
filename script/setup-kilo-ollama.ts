@@ -12,7 +12,7 @@
  * gateway default.
  *
  * This script writes the per-machine config files so the local install
- * resolves `model: "ollama/minimax-m3:cloud"` and only the `ollama`
+ * resolves `model: "ollama/qwen2.5-coder:14b"` and only the `ollama`
  * provider is enabled. It is safe to re-run — values are overwritten,
  * not merged, and the change is idempotent.
  *
@@ -59,8 +59,7 @@ if (reach.exitCode !== 0) {
   console.warn(
     "[setup-kilo-ollama] Ollama is not reachable at http://127.0.0.1:11434.\n" +
       "Install it from https://ollama.com/download and run:\n" +
-      "  ollama pull minimax-m3:cloud\n" +
-      "  ollama pull gemma4:31b-cloud\n" +
+      "  ollama pull qwen2.5-coder:14b\n" +
       "  ollama serve",
   )
 } else {

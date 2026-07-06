@@ -69,12 +69,21 @@ export const providerHandlers = HttpApiBuilder.group(InstanceHttpApi, "provider"
         providers,
         (item, id) => Object.keys(item.models).length > 0 || id in connected || failedSet.has(id),
       )
+      // kilocode_change start - pin openrouter default to a free OpenAI model
+      const defaults = Provider.defaultModelIDs(
+        pickBy(validProviders, (item) => Object.keys(item.models).length > 0),
+      )
+      const openrouter = validProviders["openrouter"]
+      if (openrouter?.models["openai/gpt-oss-120b:free"]) {
+        defaults["openrouter"] = "openai/gpt-oss-120b:free"
+      }
+      // kilocode_change end
       return {
         all: Object.values(validProviders).map((item) => ({
           ...Provider.toPublicInfo(item),
           metadata: providerMetadata(item.id),
         })), // kilocode_change
-        default: Provider.defaultModelIDs(pickBy(validProviders, (item) => Object.keys(item.models).length > 0)),
+        default: defaults,
         connected: Object.keys(connected),
         failed,
       }

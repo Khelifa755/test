@@ -1,75 +1,37 @@
 // kilocode_change new file
 import { RGBA } from "@opentui/core"
 import { For, type JSX } from "solid-js"
-import { useTheme, tint } from "@tui/context/theme"
-import { tui } from "../../../../kilocode/cli/logo"
-
-// Shadow markers (rendered chars in parens):
-// _ = full shadow cell (space with bg=shadow)
-// ^ = letter top, shadow bottom (▀ with fg=letter, bg=shadow)
-// ~ = shadow top only (▀ with fg=shadow)
-const SHADOW_MARKER = /[_^~]/
+import { useTheme } from "@tui/context/theme"
+import { tui, ZEN_CODE_GAP } from "../../../../kilocode/cli/logo"
 
 export function KiloLogo() {
-  const { theme } = useTheme()
-  const yellow = RGBA.fromHex("#F8F675")
+  const { theme, mode } = useTheme()
+  const red = RGBA.fromHex("#E5484D")
+  const ink = theme.text
+  const codeInk = mode() === "light" ? RGBA.fromInts(0, 0, 0) : RGBA.fromInts(255, 255, 255)
   const logo = tui()
 
   const renderLine = (line: string): JSX.Element[] => {
-    const shadow = tint(theme.background, yellow, 0.25)
-    const elements: JSX.Element[] = []
-    let i = 0
+    const gapIndex = line.indexOf(ZEN_CODE_GAP)
+    const zenPart = gapIndex === -1 ? line : line.slice(0, gapIndex)
+    const codePart = gapIndex === -1 ? "" : line.slice(gapIndex + ZEN_CODE_GAP.length)
 
-    while (i < line.length) {
-      const rest = line.slice(i)
-      const markerIndex = rest.search(SHADOW_MARKER)
+    const zen = (
+      <text fg={red} selectable={false}>
+        {zenPart}
+      </text>
+    )
+    if (gapIndex === -1) return [zen]
 
-      if (markerIndex === -1) {
-        elements.push(
-          <text fg={yellow} selectable={false}>
-            {rest}
-          </text>,
-        )
-        break
-      }
-
-      if (markerIndex > 0) {
-        elements.push(
-          <text fg={yellow} selectable={false}>
-            {rest.slice(0, markerIndex)}
-          </text>,
-        )
-      }
-
-      const marker = rest[markerIndex]
-      switch (marker) {
-        case "_":
-          elements.push(
-            <text fg={yellow} bg={shadow} selectable={false}>
-              {" "}
-            </text>,
-          )
-          break
-        case "^":
-          elements.push(
-            <text fg={yellow} bg={shadow} selectable={false}>
-              ▀
-            </text>,
-          )
-          break
-        case "~":
-          elements.push(
-            <text fg={shadow} selectable={false}>
-              ▀
-            </text>,
-          )
-          break
-      }
-
-      i += markerIndex + 1
-    }
-
-    return elements
+    return [
+      zen,
+      <text fg={ink} selectable={false}>
+        {ZEN_CODE_GAP}
+      </text>,
+      <text fg={codeInk} selectable={false}>
+        {codePart}
+      </text>,
+    ]
   }
 
   return (

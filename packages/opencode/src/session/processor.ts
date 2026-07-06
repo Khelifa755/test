@@ -22,7 +22,10 @@ import { Question } from "@/question"
 import { KiloSessionProcessor, type ReviewTelemetry } from "@/kilocode/session/processor"
 import { KiloSessionOverflow } from "@/kilocode/session/overflow"
 import { KiloRoutedModel } from "@/kilocode/session/routed-model"
+import * as KiloSessionTextTools from "@/kilocode/session/text-tools"
+import type { EmbeddedCall } from "@/kilocode/session/text-tools"
 import { Suggestion } from "@/kilocode/suggestion"
+import type { Tool as AITool } from "ai"
 // kilocode_change end
 import { errorMessage } from "@/util/error"
 import * as Log from "@opencode-ai/core/util/log"
@@ -100,6 +103,8 @@ interface ProcessorContext extends Input {
   // kilocode_change start
   stepStart: number
   step: { reasoning: boolean; text: boolean; tool: boolean }
+  embedded?: EmbeddedCall[]
+  streamTools?: Record<string, AITool>
   // kilocode_change end
 }
 
@@ -395,8 +400,11 @@ export const layer = Layer.effect(
       const handleEvent = Effect.fnUntraced(function* (value: StreamEvent) {
         switch (value.type) {
           case "reasoning-start":
+            // kilocode_change start
+            if (!ctx.model.capabilities.reasoning) return
             if (value.id in ctx.reasoningMap) return
-            ctx.step.reasoning = true // kilocode_change
+            ctx.step.reasoning = true
+            // kilocode_change end
             // TODO(v2): Temporary dual-write while migrating session messages to v2 events.
             if (flags.experimentalEventSystem) {
               yield* events.publish(SessionEvent.Reasoning.Started, {
@@ -836,6 +844,18 @@ export const layer = Layer.effect(
 
           case "text-end":
             if (!ctx.currentText) return
+            // kilocode_change start - parse tool JSON embedded in plain text for local models
+            if (KiloSessionTextTools.usesEmbeddedTools(ctx.model)) {
+              KiloSessionTextTools.logRaw(ctx.model, ctx.currentText.text)
+              if (!ctx.step.tool) {
+                const parsed = KiloSessionTextTools.parseEmbedded(ctx.currentText.text)
+                if (parsed.calls.length) {
+                  ctx.currentText.text = parsed.clean
+                  ctx.embedded = parsed.calls
+                }
+              }
+            }
+            // kilocode_change end
             // oxlint-disable-next-line no-self-assign -- reactivity trigger
             ctx.currentText.text = ctx.currentText.text
             ctx.currentText.text = (yield* plugin.trigger(
@@ -1000,11 +1020,32 @@ export const layer = Layer.effect(
             })
             // kilocode_change end
 
+            ctx.streamTools = streamInput.tools
             yield* stream.pipe(
               Stream.tap((event) => handleEvent(event)),
               Stream.takeUntil(() => ctx.needsCompaction),
               Stream.runDrain,
             )
+
+            // kilocode_change start - execute tool calls parsed from plain-text JSON
+            if (ctx.embedded?.length && ctx.streamTools) {
+              yield* KiloSessionTextTools.runEmbedded({
+                calls: ctx.embedded,
+                tools: ctx.streamTools,
+                abort: ac.signal,
+                handlers: {
+                  ensureToolCall,
+                  updateToolCall,
+                  completeToolCall,
+                  failToolCall,
+                },
+              })
+              ctx.step.tool = true
+              ctx.assistantMessage.finish = "tool-calls"
+              yield* session.updateMessage(ctx.assistantMessage)
+              ctx.embedded = undefined
+            }
+            // kilocode_change end
           }).pipe(
             Effect.onInterrupt(() =>
               Effect.gen(function* () {

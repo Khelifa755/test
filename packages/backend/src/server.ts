@@ -2,13 +2,14 @@ import { Hono } from "hono"
 import { auth } from "./routes/auth"
 import { heartbeat } from "./routes/heartbeat"
 import { admin } from "./routes/admin"
+import { ai } from "./routes/ai"
 
 const app = new Hono()
 
 app.get("/", (c) =>
   c.json({
     name: "kilo-vps",
-    endpoints: ["/healthz", "/v1/auth", "/v1/heartbeat", "/admin"],
+    endpoints: ["/healthz", "/v1/auth", "/v1/heartbeat", "/v1/ai/complete", "/admin"],
   }),
 )
 
@@ -44,6 +45,7 @@ app.notFound((c) => {
 const v1 = new Hono()
 v1.route("/auth", auth)
 v1.route("/heartbeat", heartbeat)
+v1.route("/ai", ai)
 
 app.route("/v1", v1)
 app.route("/admin", admin)

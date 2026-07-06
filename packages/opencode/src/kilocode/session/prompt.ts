@@ -184,6 +184,49 @@ export namespace KiloSessionPrompt {
     user?: string
   }
 
+  /** Cached system prompt blocks for one user turn (tool-loop steps reuse the same prefix). */
+  export interface SystemCache {
+    user?: string
+    blocks?: string[]
+  }
+
+  export function localTitle(history: MessageV2.WithParts[]) {
+    const real = (m: MessageV2.WithParts) =>
+      m.info.role === "user" && !m.parts.every((p) => "synthetic" in p && p.synthetic)
+    const idx = history.findIndex(real)
+    if (idx === -1) return undefined
+    const first = history[idx]
+    if (!first || first.info.role !== "user") return undefined
+    const subtasks = first.parts.filter((p): p is MessageV2.SubtaskPart => p.type === "subtask")
+    const text = subtasks.length
+      ? subtasks.map((p) => p.prompt).join("\n")
+      : first.parts
+          .filter((p): p is MessageV2.TextPart => p.type === "text" && !p.synthetic)
+          .map((p) => p.text)
+          .join("\n")
+          .trim()
+    if (!text) return undefined
+    const line = text
+      .split("\n")
+      .map((item) => item.trim())
+      .find((item) => item.length > 0)
+    if (!line) return undefined
+    return line.length > 100 ? `${line.substring(0, 97)}...` : line
+  }
+
+  export const systemBlocks = Effect.fn("KiloSessionPrompt.systemBlocks")(function* (input: {
+    cache: SystemCache
+    lastUser: MessageV2.User
+    load: () => Effect.Effect<[string | undefined, string[], string[]]>
+  }) {
+    if (input.cache.user !== input.lastUser.id || !input.cache.blocks) {
+      const [skills, env, instructions] = yield* input.load()
+      input.cache.user = input.lastUser.id
+      input.cache.blocks = [...env, ...instructions, ...(skills ? [skills] : [])]
+    }
+    return input.cache.blocks
+  })
+
   /**
    * Ephemerally injects dynamic editor context (visible files, open tabs, etc.)
    * into the last user message. Caches the result per user message ID so repeated

@@ -54,6 +54,12 @@ export const configHandlers = HttpApiBuilder.group(InstanceHttpApi, "config", (h
       }
       // kilocode_change end
 
+      // kilocode_change start - Pin openrouter default model to a free OpenAI model.
+      if (providers[ProviderID.openrouter]?.models["openai/gpt-oss-120b:free"]) {
+        defaults[ProviderID.openrouter] = ModelID.make("openai/gpt-oss-120b:free")
+      }
+      // kilocode_change end
+
       return {
         providers: Object.values(providers).map(Provider.toPublicInfo),
         default: defaults,

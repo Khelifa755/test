@@ -1287,6 +1287,13 @@ export function options(input: {
   if (input.model.providerID === "openrouter") {
     result["prompt_cache_key"] = input.sessionID
   }
+
+  // kilocode_change start - disable Ollama thinking if reasoning is off
+  if (input.model.providerID === "ollama" && !input.model.capabilities.reasoning) {
+    result["think"] = false
+  }
+  // kilocode_change end
+
   if (input.model.api.npm === "@ai-sdk/gateway") {
     result["gateway"] = {
       caching: "auto",

@@ -12,6 +12,7 @@ const pemBlock = z
 
 const schema = z.object({
   DATABASE_URL: z.string().url(),
+  OPENROUTER_API_KEY: z.string().min(1, "must not be empty"),
   JWT_PRIVATE_KEY_PEM: pemBlock,
   JWT_PUBLIC_KEY_PEM: pemBlock,
   ACCESS_TOKEN_TTL: z.string().default("15m"),
