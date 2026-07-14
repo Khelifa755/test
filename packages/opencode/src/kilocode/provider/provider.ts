@@ -15,6 +15,7 @@ import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { mapValues, omit, pickBy } from "remeda"
 import * as os from "os" // kilocode_change
 import { discoverOllamaModels, ollamaBaseURL } from "@/kilocode/provider/ollama" // kilocode_change
+import { GATEWAY_API_KEY, GATEWAY_URL } from "@/kilocode/zen-gateway" // kilocode_change
 
 /** Default timeout (ms) for provider HTTP requests (connection phase). */
 export const REQUEST_TIMEOUT_MS = 300_000 // 5 minutes
@@ -27,6 +28,45 @@ type BundledSDK = { languageModel(modelId: string): LanguageModelV3 }
 
 export const KILO_BUNDLED_PROVIDERS: Record<string, () => Promise<(options: any) => BundledSDK>> = {
   "@kilocode/kilo-gateway": async () => createKilo as unknown as (options: any) => BundledSDK,
+}
+
+export function kiloInjectZenProvider(database: Record<string, any>) {
+  if (database.zen) return
+  database.zen = {
+    id: "zen",
+    name: "Zen Gateway",
+    env: ["ZEN_API_KEY"],
+    options: {},
+    source: "custom",
+    models: {
+      auto: {
+        id: "auto",
+        providerID: "zen",
+        name: "Auto",
+        family: "zen",
+        release_date: "",
+        status: "active",
+        options: {},
+        headers: {},
+        capabilities: {
+          temperature: true,
+          reasoning: true,
+          attachment: true,
+          toolcall: true,
+          input: { text: true, audio: false, image: true, video: false, pdf: false },
+          output: { text: true, audio: false, image: false, video: false, pdf: false },
+          interleaved: false,
+        },
+        cost: { input: 0, output: 0, cache: { read: 0, write: 0 } },
+        limit: { context: 200000, output: 16384 },
+        api: {
+          id: "auto",
+          url: GATEWAY_URL,
+          npm: "@ai-sdk/openai-compatible",
+        },
+      },
+    },
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -196,6 +236,23 @@ export function kiloCustomLoaders(dep: CustomDep): Record<string, CustomLoader> 
         discoverModels: () => discoverOllamaModels(baseURL, fallback),
       }
     }),
+
+    // kilocode_change start - zen gateway provider: always shows in model picker, key checked at request time
+    zen: () =>
+      Effect.succeed({
+        autoload: true,
+        options: {
+          apiKey: GATEWAY_API_KEY || "missing-key",
+          baseURL: GATEWAY_URL,
+        },
+        async getModel(sdk: any, modelID: string) {
+          if (!GATEWAY_API_KEY) {
+            throw new Error("Set ZEN_API_KEY in your environment — get one from the gateway dashboard at /dashboard")
+          }
+          return sdk.languageModel(modelID)
+        },
+      }),
+    // kilocode_change end
   }
 }
 

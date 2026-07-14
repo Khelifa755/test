@@ -133,7 +133,7 @@ async function toolError(part: ToolPart) {
 }
 
 export const RunCommand = effectCmd({
-  command: "run [message..]",
+  command: ["run [message..]", "start [message..]"],
   describe: "run kilo with a message", // kilocode_change
   // --attach connects to a remote server (no local instance needed); the
   // default path runs an in-process server and needs the project instance.
@@ -265,6 +265,12 @@ export const RunCommand = effectCmd({
         describe: "enable direct interactive demo slash commands; pass one as the message to run it immediately",
       }),
   handler: Effect.fn("Cli.run")(function* (args) {
+    // kilocode_change start - env-var gateway key check at startup
+    yield* Effect.promise(async () => {
+      const { checkZenAuth } = await import("../../kilocode/zen-gateway")
+      checkZenAuth()
+    })
+    // kilocode_change end
     const agentSvc = yield* Agent.Service
     const flags = yield* RuntimeFlags.Service
     const localInstance = yield* InstanceRef
@@ -1029,3 +1035,4 @@ export const RunCommand = effectCmd({
     })
   }),
 })
+

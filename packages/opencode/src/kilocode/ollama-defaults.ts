@@ -22,4 +22,12 @@ export const OLLAMA_DEFAULT_CONFIG = {
       },
     },
   },
+  // Add the custom LSP configuration directly inside the const object
+  lsp: {
+    typescript: {
+      command: ["typescript-language-server", "--stdio"],
+      extensions: [".ts", ".tsx", ".js", ".jsx"],
+      disabled: false,
+    },
+  },
 } as const

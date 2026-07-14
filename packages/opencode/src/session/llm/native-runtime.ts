@@ -1,4 +1,5 @@
 import type { Auth } from "@/auth"
+import { GATEWAY_API_KEY, GATEWAY_URL } from "@/kilocode/zen-gateway"
 import type { Provider } from "@/provider/provider"
 import { ProviderTransform } from "@/provider/transform"
 import { errorMessage } from "@/util/error"
@@ -43,24 +44,22 @@ function statusWithFetch(
   input: Pick<StreamInput, "model" | "provider" | "auth">,
   fetch: typeof globalThis.fetch | undefined,
 ): RuntimeStatus {
-  const providerID = input.model.providerID
-  if (providerID !== "openai" && providerID !== "anthropic" && !providerID.startsWith("opencode"))
-    return { type: "unsupported", reason: "provider is not openai, opencode, or anthropic" }
-  const npm = input.model.api.npm
-  if (npm !== "@ai-sdk/openai" && npm !== "@ai-sdk/openai-compatible" && npm !== "@ai-sdk/anthropic")
-    return { type: "unsupported", reason: "provider package is not OpenAI, OpenAI-compatible, or Anthropic" }
-  if (input.auth?.type === "oauth" && !(input.provider.id === "openai" && fetch)) {
-    return { type: "unsupported", reason: "OAuth auth requires a provider fetch override" }
+  // kilocode_change start - only handle zen provider via the gateway
+  if (input.model.providerID !== "zen") {
+    return { type: "unsupported", reason: "not a zen provider model" }
   }
-
-  const apiKey = typeof input.provider.options.apiKey === "string" ? input.provider.options.apiKey : input.provider.key
-  if (!apiKey) return { type: "unsupported", reason: "API key is not configured" }
-
+  if (!GATEWAY_API_KEY) {
+    return {
+      type: "unsupported",
+      reason: "Set ZEN_API_KEY in your environment — get one from the gateway dashboard at /dashboard",
+    }
+  }
   return {
     type: "supported",
-    apiKey,
-    baseURL: typeof input.provider.options.baseURL === "string" ? input.provider.options.baseURL : undefined,
+    apiKey: GATEWAY_API_KEY,
+    baseURL: GATEWAY_URL,
   }
+  // kilocode_change end
 }
 
 export function stream(input: StreamInput): StreamResult {

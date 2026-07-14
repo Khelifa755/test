@@ -5,6 +5,7 @@ import { ModelCache } from "./model-cache"
 import * as Core from "@opencode-ai/core/models-dev"
 import { Context, Effect, Layer } from "effect"
 import { AI_SDK_PROVIDERS, KILO_OPENROUTER_BASE, PROMPTS } from "@kilocode/kilo-gateway"
+import { GATEWAY_URL } from "../kilocode/zen-gateway" // kilocode_change
 
 export const Model = Core.Model
 export type Model = Core.Model
@@ -90,6 +91,34 @@ export const layer: Layer.Layer<Service, never, Core.Service | Config.Service | 
         }
         if (Object.keys(models).length === 0) yield* cache.refresh("kilo", fetch).pipe(Effect.ignore, Effect.forkDetach)
         yield* addApertis()
+
+        // kilocode_change start - inject zen provider with auto model
+        if (!providers.zen) {
+          providers.zen = {
+            id: "zen",
+            name: "Zen Gateway",
+            env: ["ZEN_API_KEY"],
+            api: GATEWAY_URL,
+            npm: "@ai-sdk/openai-compatible",
+            models: {
+              auto: {
+                id: "auto",
+                name: "Auto",
+                family: "zen",
+                release_date: "",
+                attachment: true,
+                reasoning: true,
+                temperature: true,
+                tool_call: true,
+                cost: { input: 0, output: 0 },
+                limit: { context: 200000, output: 16384 },
+                modalities: { input: ["text", "image"], output: ["text"] },
+              },
+            },
+          }
+        }
+        // kilocode_change end
+
         return providers
       })
 
