@@ -15,7 +15,7 @@ import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { mapValues, omit, pickBy } from "remeda"
 import * as os from "os" // kilocode_change
 import { discoverOllamaModels, ollamaBaseURL } from "@/kilocode/provider/ollama" // kilocode_change
-import { GATEWAY_API_KEY, GATEWAY_URL } from "@/kilocode/zen-gateway" // kilocode_change
+import { GATEWAY_URL, clearZenCredentials } from "@/kilocode/zen-gateway" // kilocode_change
 
 /** Default timeout (ms) for provider HTTP requests (connection phase). */
 export const REQUEST_TIMEOUT_MS = 300_000 // 5 minutes
@@ -177,42 +177,6 @@ export function kiloCustomLoaders(dep: CustomDep): Record<string, CustomLoader> 
         options: {},
       }),
 
-    kilo: Effect.fnUntraced(function* (input: any) {
-      const env = yield* dep.env()
-      const config = yield* dep.config()
-      const hasKey = yield* Effect.gen(function* () {
-        if (input.env.some((item: string) => env[item])) return true
-        if (yield* dep.auth(input.id)) return true
-        if (config.provider?.["kilo"]?.options?.apiKey) return true
-        return false
-      })
-
-      const options: Record<string, string> = {}
-      if (env.KILO_ORG_ID) {
-        options.kilocodeOrganizationId = env.KILO_ORG_ID
-      }
-      if (config.hide_prompt_training_models === true) {
-        options.dataCollection = "deny"
-      }
-      if (!hasKey) {
-        options.apiKey = "anonymous"
-      }
-
-      return {
-        autoload: Object.keys(input.models).length > 0,
-        options,
-        async getModel(sdk: KiloProvider, modelID: string) {
-          const provider = input.models[modelID]?.ai_sdk_provider
-          if (provider === "alibaba") return sdk.alibaba(modelID)
-          if (provider === "anthropic") return sdk.anthropic(modelID)
-          if (provider === "mistral") return sdk.mistral(modelID)
-          if (provider === "openai") return sdk.openai(modelID)
-          if (provider === "openai-compatible") return sdk.openaiCompatible(modelID)
-          return sdk.languageModel(modelID)
-        },
-      }
-    }),
-
     // Override opencode to prevent auto-connecting without credentials
     opencode: () =>
       Effect.succeed({
@@ -237,17 +201,30 @@ export function kiloCustomLoaders(dep: CustomDep): Record<string, CustomLoader> 
       }
     }),
 
-    // kilocode_change start - zen gateway provider: always shows in model picker, key checked at request time
+    // kilocode_change start - zen gateway provider: reads key from env (pre-populated from creds file by run handler)
     zen: () =>
       Effect.succeed({
         autoload: true,
         options: {
-          apiKey: GATEWAY_API_KEY || "missing-key",
+          // ZEN_API_KEY is populated from the saved credentials file by the run-command handler
+          // before providers are loaded; fall back to the direct env var for CI / scripted use.
+          apiKey: process.env.ZEN_API_KEY || "missing-key",
           baseURL: GATEWAY_URL,
+          fetch: async (url: string, init: RequestInit) => {
+            const res = await fetch(url, init)
+            if (res.status === 401) {
+              await clearZenCredentials()
+              throw new Error("Your session has expired or was revoked. Please run `zen login` to re-authenticate.")
+            }
+            if (res.status === 403) {
+              throw new Error("Your account is suspended — contact support.")
+            }
+            return res
+          }
         },
         async getModel(sdk: any, modelID: string) {
-          if (!GATEWAY_API_KEY) {
-            throw new Error("Set ZEN_API_KEY in your environment — get one from the gateway dashboard at /dashboard")
+          if (!process.env.ZEN_API_KEY) {
+            throw new Error("Not logged in. Run `zen login` to authenticate, or set ZEN_API_KEY in your environment.")
           }
           return sdk.languageModel(modelID)
         },

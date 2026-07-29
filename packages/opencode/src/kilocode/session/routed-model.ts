@@ -46,7 +46,7 @@ export namespace KiloRoutedModel {
     meta: ProviderMetadata | undefined,
     input: { providerID: ProviderID; modelID: string; selected?: string },
   ) {
-    if (input.providerID !== ProviderID.kilo) return undefined
+    if (input.providerID !== ProviderID.zen) return undefined
     if (!input.modelID.startsWith("kilo-auto/")) return undefined
     const model = read(meta, input.providerID)
     if (!model) return undefined

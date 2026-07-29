@@ -37,23 +37,39 @@ export namespace KilocodeConfig {
 
   // ── Config file constants ────────────────────────────────────────────
 
-  /** Kilo-specific config file names (highest-to-lowest precedence within kilo). */
-  export const KILO_CONFIG_FILES = ["kilo.jsonc", "kilo.json"] as const
+  /** Kilo-specific config file names (highest-to-lowest precedence within zencode/kilo). */
+  export const KILO_CONFIG_FILES = ["zencode.jsonc", "zencode.json", "kilo.jsonc", "kilo.json"] as const
 
-  /** All config file names in precedence order (kilo + opencode). */
-  export const ALL_CONFIG_FILES = ["kilo.jsonc", "kilo.json", "opencode.jsonc", "opencode.json"] as const
+  /** All config file names in precedence order (zencode + kilo + opencode). */
+  export const ALL_CONFIG_FILES = [
+    "zencode.jsonc",
+    "zencode.json",
+    "kilo.jsonc",
+    "kilo.json",
+    "opencode.jsonc",
+    "opencode.json",
+  ] as const
 
-  /** Directory suffixes that Kilo recognizes in addition to .opencode. */
-  export const KILO_DIR_SUFFIXES = [".kilo", ".kilocode"] as const
+  /** Directory suffixes that Zencode recognizes in addition to .opencode. */
+  export const KILO_DIR_SUFFIXES = [".zencode", ".kilo", ".kilocode"] as const
 
-  /** All config directory suffixes Kilo can update, including upstream .opencode. */
-  export const ALL_CONFIG_DIR_SUFFIXES = [".kilo", ".kilocode", ".opencode"] as const
+  /** All config directory suffixes Zencode can update, including upstream .opencode. */
+  export const ALL_CONFIG_DIR_SUFFIXES = [".zencode", ".kilo", ".kilocode", ".opencode"] as const
 
-  /** Path patterns for resolving kilo agent names from file paths. */
-  export const AGENT_PATTERNS = ["/.kilo/agent/", "/.kilo/agents/", "/.kilocode/agent/", "/.kilocode/agents/"] as const
+  /** Path patterns for resolving agent names from file paths. */
+  export const AGENT_PATTERNS = [
+    "/.zencode/agent/",
+    "/.zencode/agents/",
+    "/.kilo/agent/",
+    "/.kilo/agents/",
+    "/.kilocode/agent/",
+    "/.kilocode/agents/",
+  ] as const
 
-  /** Path patterns for resolving kilo command names from file paths. */
+  /** Path patterns for resolving command names from file paths. */
   export const COMMAND_PATTERNS = [
+    "/.zencode/command/",
+    "/.zencode/commands/",
     "/.kilo/command/",
     "/.kilo/commands/",
     "/.kilocode/command/",

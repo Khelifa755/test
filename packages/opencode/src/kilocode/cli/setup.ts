@@ -29,6 +29,9 @@ import {
   loadVpsStore,
 } from "@/kilocode/cli/cmd/vps"
 // kilocode_change end
+import { ZenLoginCommand } from "@/kilocode/cli/cmd/zen-login" // kilocode_change
+import { ZenLogoutCommand } from "@/kilocode/cli/cmd/zen-logout" // kilocode_change
+import { ZenWhoamiCommand } from "@/kilocode/cli/cmd/zen-whoami" // kilocode_change
 
 const log = Log.create({ service: "kilocode.cli" })
 
@@ -39,6 +42,10 @@ export namespace KiloCli {
   // kilocode_change start - exposed for src/index.ts to register the login/logout commands
   export const VpsLoginCommand = LoginCommand
   export const VpsLogoutCommand = LogoutCommand
+  // Zen gateway authentication commands (device-auth flow)
+  export const ZenLogin = ZenLoginCommand
+  export const ZenLogout = ZenLogoutCommand
+  export const ZenWhoami = ZenWhoamiCommand
   // kilocode_change end
 
   // Register only the Kilo-specific commands. Upstream commands stay in index.ts's chain so
@@ -52,6 +59,9 @@ export namespace KiloCli {
       .command(DaemonCommand)
       .command(ConfigCLICommand)
       .command(FontsCommand) // kilocode_change
+      .command(ZenLoginCommand) // kilocode_change - zen device-auth login
+      .command(ZenLogoutCommand) // kilocode_change
+      .command(ZenWhoamiCommand) // kilocode_change
     if (InstallationBuildKind !== "release") cli.command(DevSetupCommand).command(DevAliasCommand)
     // Safe self-reference: `cli` is a typed parameter and yargs `.command()` returns the same
     // instance, so the help command can resolve the fully-built root at handler time. This also
@@ -74,7 +84,7 @@ export namespace KiloCli {
     const url = process.env.KILO_VPS_URL ?? "http://192.168.253.153:8787" // prod swap: set KILO_VPS_URL to https://vps.<your-domain>
     const store = await loadVpsStore()
     if (!store) {
-      process.stderr.write("Please run `kilo login` first.\n")
+      process.stderr.write("Please run `zencode login` first.\n")
       process.exit(1)
     }
 
@@ -106,6 +116,10 @@ export namespace KiloCli {
     if (!process.env[ENV_FEATURE]) process.env[ENV_FEATURE] = process.argv.includes("serve") ? "unknown" : "cli"
     if (!process.env[ENV_VERSION]) process.env[ENV_VERSION] = InstallationVersion
     process.env.KILO = "1"
+
+    const { resolveApiKey } = await import("@/kilocode/zen-gateway")
+    const zenKey = await resolveApiKey()
+    if (zenKey) process.env.ZEN_API_KEY = zenKey
 
     const cfg = await AppRuntime.runPromise(Config.Service.use((c) => c.getGlobal()))
     await Telemetry.init({

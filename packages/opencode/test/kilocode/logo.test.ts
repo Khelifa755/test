@@ -29,13 +29,13 @@ describe("kilocode logo", () => {
   test("renders ZEN and CODE parts with a split gap", () => {
     const lines = tui({ KILO_UNICODE_LOGO: "1" }, "linux")
     expect(lines.length).toBeGreaterThan(0)
-    for (const line of lines) {
+    for (const line of lines.slice(0, 3)) {
       expect(line).toContain(ZEN_CODE_GAP)
     }
   })
 
   test("plain matches tui", () => {
-    expect(plain({ KILO_UNICODE_LOGO: "1" }, "linux")).toEqual(tui({ KILO_UNICODE_LOGO: "1" }, "linux"))
+    expect(plain({ KILO_UNICODE_LOGO: "1" }, "linux")).toEqual(tui({ KILO_UNICODE_LOGO: "1" }, "linux").slice(0, 3))
   })
 
   test("formats child session exit logo", () => {

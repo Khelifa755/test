@@ -554,7 +554,7 @@ describe("session processor empty tool-calls", () => {
           const processors = yield* SessionProcessor.Service
           const session = yield* Session.Service
           const selection = {
-            providerID: ProviderID.kilo,
+            providerID: ProviderID.zen,
             modelID: ModelID.make("kilo-auto/efficient"),
           }
 

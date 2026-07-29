@@ -9,8 +9,8 @@
     "darkStep6": "#4a4a4a",
     "darkStep7": "#3c3c3c",
     "darkStep8": "#007fd4",
-    "darkStep9": "#faf74f",
-    "darkStep10": "#fbf86f",
+    "darkStep9": "#ef4444",
+    "darkStep10": "#f87171",
     "darkStep11": "#858585",
     "darkStep12": "#cccccc",
     "darkSecondary": "#007acc",
@@ -19,7 +19,7 @@
     "darkOrange": "#cca700",
     "darkGreen": "#89d185",
     "darkCyan": "#3794ff",
-    "darkYellow": "#faf74f",
+    "darkYellow": "#ef4444",
     "lightStep1": "#ffffff",
     "lightStep2": "#fafafa",
     "lightStep3": "#f5f5f5",
@@ -38,7 +38,7 @@
     "lightOrange": "#bf8803",
     "lightGreen": "#388a34",
     "lightCyan": "#1a85ff",
-    "lightYellow": "#616161"
+    "lightYellow": "#dc2626"
   },
   "theme": {
     "primary": {

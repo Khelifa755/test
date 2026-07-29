@@ -70,7 +70,7 @@ function show(out: string) {
 
 let cli = yargs(args) // kilocode_change
   .parserConfiguration({ "populate--": true })
-  .scriptName("kilo") // kilocode_change
+  .scriptName("zencode") // kilocode_change
   .wrap(100)
   .help("help", "show help")
   .alias("help", "h")
@@ -127,7 +127,24 @@ let cli = yargs(args) // kilocode_change
     await KiloCli.vpsEnforce({ argv: process.argv, opts, skipped: opts["no-vps"] === true })
     // kilocode_change end
 
-    const marker = path.join(Global.Path.data, "kilo.db")
+    // kilocode_change start - zencode requires a valid Zen credential before executing standard commands or opening the TUI.
+    const firstCmd = process.argv.slice(2).find((a) => !a.startsWith("-"))
+    const isUnauthenticatedCmd =
+      process.argv.includes("--help") ||
+      process.argv.includes("-h") ||
+      process.argv.includes("--version") ||
+      process.argv.includes("-v") ||
+      (firstCmd && ["login", "logout", "zen-login", "zen-logout", "zen-whoami"].includes(firstCmd))
+
+    if (!isUnauthenticatedCmd && !process.env.ZEN_API_KEY) {
+      process.stderr.write(
+        "\nNot logged in to Zen. Run `zencode login` to authenticate, or set ZEN_API_KEY in your environment.\n",
+      )
+      process.exit(1)
+    }
+    // kilocode_change end
+
+    const marker = path.join(Global.Path.data, "zencode.db")
     if (!(await Filesystem.exists(marker))) {
       const tty = process.stderr.isTTY
       process.stderr.write("Performing one time database migration, may take a few minutes..." + EOL)
@@ -192,10 +209,7 @@ let cli = yargs(args) // kilocode_change
 
 // kilocode_change start - register Kilo-specific commands after the upstream chain
 cli = KiloCli.register(cli)
-  .command(KiloCli.VpsLoginCommand)  // kilocode_change - VPS login/logout (see src/kilocode/cli/cmd/vps.ts)
-  .command(KiloCli.VpsLogoutCommand) // kilocode_change
-cli = cli
-  // kilocode_change end
+// kilocode_change end
   .fail((msg, err) => {
     if (
       msg?.startsWith("Unknown argument") ||

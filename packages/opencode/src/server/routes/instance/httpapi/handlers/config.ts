@@ -43,14 +43,9 @@ export const configHandlers = HttpApiBuilder.group(InstanceHttpApi, "config", (h
       const defaults = Provider.defaultModelIDs(nonEmptyProviders(providers))
       // kilocode_change end
 
-      // kilocode_change start - Fetch default model from Kilo API when the kilo provider is available.
-      if (providers[ProviderID.kilo]) {
-        const auth = yield* Auth.Service
-        const info = yield* auth.get("kilo").pipe(Effect.mapError(() => new HttpApiError.Unauthorized({}))) // kilocode_change
-        const token = info?.type === "oauth" ? info.access : info?.key
-        const organizationId = info?.type === "oauth" ? info.accountId : undefined
-        const model = yield* Effect.promise(() => fetchDefaultModel(token, organizationId))
-        if (model && providers[ProviderID.kilo]?.models[model]) defaults[ProviderID.kilo] = ModelID.make(model)
+      // kilocode_change start - Set default model for zen provider to auto
+      if (providers[ProviderID.zen]?.models["auto"]) {
+        defaults[ProviderID.zen] = ModelID.make("auto")
       }
       // kilocode_change end
 

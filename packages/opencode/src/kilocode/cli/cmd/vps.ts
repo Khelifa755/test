@@ -20,6 +20,9 @@ const SALT = process.env.KILO_DEVICE_SALT ?? DEFAULT_SALT
 const WHITELIST = new Set([
   "login",
   "logout",
+  "zen-login",
+  "zen-logout",
+  "zen-whoami",
   "serve",
   "upgrade",
   "uninstall",
@@ -52,40 +55,13 @@ async function saveVpsStore(t: VpsToken): Promise<void> {
   await writeFile(STORE, JSON.stringify(t, null, 2), { mode: 0o600 })
 }
 
-export const LoginCommand = cmd({
-  command: "login",
-  describe: "log in to your Kilo account",
-  builder: (y: Argv) => y,
-  handler: async () => {
-    const url = process.env.KILO_VPS_URL ?? "http://192.168.253.153:8787" // prod swap: set KILO_VPS_URL to https://vps.<your-domain>
-    const emailRaw = await prompts.text({ message: "Email" })
-    const passwordRaw = await prompts.password({ message: "Password" })
-    if (prompts.isCancel(emailRaw) || prompts.isCancel(passwordRaw)) {
-      prompts.outro("Cancelled")
-      return
-    }
-    const email = String(emailRaw)
-    const password = String(passwordRaw)
-    const { id: device_id } = await deviceId()
-    const res = await fetch(`${url}/v1/auth/login`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password, device_id, device_label: os.hostname() }),
-    })
-    if (!res.ok) {
-      const body = await res.text().catch(() => "")
-      prompts.log.error(`Login failed (${res.status}): ${body}`)
-      process.exit(1)
-    }
-    const json = (await res.json()) as { access_token: string; refresh_token: string }
-    await saveVpsStore({ access_token: json.access_token, refresh_token: json.refresh_token })
-    prompts.log.success("Logged in.")
-  },
-})
+import { ZenLoginCommand } from "./zen-login"
+
+export const LoginCommand = ZenLoginCommand
 
 export const LogoutCommand = cmd({
   command: "logout",
-  describe: "log out of your Kilo account",
+  describe: "log out of your Zen account",
   builder: (y: Argv) => y,
   handler: async () => {
     try {

@@ -6,7 +6,7 @@ import { InstallationVersion } from "@opencode-ai/core/installation/version"
 
 export const UpgradeCommand = {
   command: "upgrade [target]",
-  describe: "upgrade kilo to the latest or a specific version", // kilocode_change
+  describe: "upgrade zencode to the latest or a specific version", // kilocode_change
   builder: (yargs: Argv) => {
     return yargs
       .positional("target", {

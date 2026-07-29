@@ -1,5 +1,5 @@
 import type { Auth } from "@/auth"
-import { GATEWAY_API_KEY, GATEWAY_URL } from "@/kilocode/zen-gateway"
+import { GATEWAY_URL } from "@/kilocode/zen-gateway"
 import type { Provider } from "@/provider/provider"
 import { ProviderTransform } from "@/provider/transform"
 import { errorMessage } from "@/util/error"
@@ -48,15 +48,17 @@ function statusWithFetch(
   if (input.model.providerID !== "zen") {
     return { type: "unsupported", reason: "not a zen provider model" }
   }
-  if (!GATEWAY_API_KEY) {
+  // ZEN_API_KEY is populated from the saved credentials file by the run-command handler.
+  const key = process.env.ZEN_API_KEY
+  if (!key) {
     return {
       type: "unsupported",
-      reason: "Set ZEN_API_KEY in your environment — get one from the gateway dashboard at /dashboard",
+      reason: "Not logged in. Run `zen login` to authenticate, or set ZEN_API_KEY in your environment.",
     }
   }
   return {
     type: "supported",
-    apiKey: GATEWAY_API_KEY,
+    apiKey: key,
     baseURL: GATEWAY_URL,
   }
   // kilocode_change end

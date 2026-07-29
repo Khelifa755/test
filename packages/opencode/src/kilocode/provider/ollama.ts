@@ -53,6 +53,8 @@ function ollamaModel(name: string) {
   }
 }
 
+export const OLLAMA_KNOWN_MODELS = [OLLAMA_DEFAULT_MODEL, "minimax-m3:cloud"]
+
 export async function discoverOllamaModels(baseURL: string, fallback: string[] = []) {
   const models: Record<string, ReturnType<typeof ollamaModel>> = {}
   const seed = (name: string) => {
@@ -61,7 +63,7 @@ export async function discoverOllamaModels(baseURL: string, fallback: string[] =
   }
 
   for (const name of fallback) seed(name)
-  if (!fallback.length) seed(OLLAMA_DEFAULT_MODEL)
+  for (const name of OLLAMA_KNOWN_MODELS) seed(name)
 
   const url = `${ollamaNativeURL(baseURL)}/api/tags`
   try {

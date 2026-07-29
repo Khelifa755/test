@@ -68,7 +68,7 @@ export function webSearchEnabled(
   providerID: ProviderID,
   flags = { exa: Flag.KILO_ENABLE_EXA, parallel: Flag.KILO_ENABLE_PARALLEL },
 ) {
-  return providerID === ProviderID.kilo || flags.exa || flags.parallel // kilocode_change
+  return providerID === ProviderID.zen || flags.exa || flags.parallel // kilocode_change
 }
 
 type TaskDef = Tool.InferDef<typeof TaskTool>

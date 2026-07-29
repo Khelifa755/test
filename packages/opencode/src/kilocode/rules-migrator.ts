@@ -7,9 +7,13 @@ export namespace RulesMigrator {
   const LEGACY_RULE_FILE = ".kilocoderules"
   const home = () => process.env.KILO_TEST_HOME || process.env.HOME || process.env.USERPROFILE || os.homedir()
 
-  // Directory-based rules (read from both .kilo and .kilocode)
-  const KILO_RULES_DIRS = [".kilo/rules", ".kilocode/rules"]
-  const globalRulesDirs = () => [path.join(home(), ".kilo", "rules"), path.join(home(), ".kilocode", "rules")]
+  // Directory-based rules (read from .zencode, .kilo and .kilocode)
+  const KILO_RULES_DIRS = [".zencode/rules", ".kilo/rules", ".kilocode/rules"]
+  const globalRulesDirs = () => [
+    path.join(home(), ".zencode", "rules"),
+    path.join(home(), ".kilo", "rules"),
+    path.join(home(), ".kilocode", "rules"),
+  ]
 
   // Known modes for mode-specific rule discovery
   const KNOWN_MODES = ["code", "architect", "ask", "debug", "orchestrator"]

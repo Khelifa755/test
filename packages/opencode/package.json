@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "version": "7.3.54",
-  "name": "@kilocode/cli",
+  "name": "@zencode/cli",
   "type": "module",
   "license": "MIT",
   "private": false,
@@ -19,8 +19,7 @@
     "db": "bun drizzle-kit"
   },
   "bin": {
-    "kilo": "./bin/kilo",
-    "kilocode": "./bin/kilo"
+    "zencode": "./bin/kilo"
   },
   "exports": {
     "./*": "./src/*.ts"
@@ -191,8 +190,7 @@
     "agent",
     "assistant",
     "coding-agent",
-    "kilo-code",
-    "kilo",
+    "zencode",
     "opencode",
     "ink",
     "react",

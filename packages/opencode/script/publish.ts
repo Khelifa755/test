@@ -45,8 +45,7 @@ await Bun.file(`./dist/${pkg.name}/package.json`).write(
       name: pkg.name, // kilocode_change
       bin: {
         // kilocode_change start
-        kilo: `./bin/kilo`,
-        kilocode: `./bin/kilo`,
+        zencode: `./bin/kilo`,
         // kilocode_change end
       },
       scripts: {

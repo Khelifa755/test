@@ -303,7 +303,7 @@ export const ProvidersLoginCommand = effectCmd({
   builder: (yargs) =>
     yargs
       .positional("url", {
-        describe: "kilo auth provider", // kilocode_change
+        describe: "zen auth provider", // kilocode_change
         type: "string",
       })
       .option("provider", {

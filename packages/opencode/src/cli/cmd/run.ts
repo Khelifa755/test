@@ -134,7 +134,7 @@ async function toolError(part: ToolPart) {
 
 export const RunCommand = effectCmd({
   command: ["run [message..]", "start [message..]"],
-  describe: "run kilo with a message", // kilocode_change
+  describe: "run zencode with a message", // kilocode_change
   // --attach connects to a remote server (no local instance needed); the
   // default path runs an in-process server and needs the project instance.
   instance: (args) => !args.attach,
@@ -204,7 +204,7 @@ export const RunCommand = effectCmd({
       })
       .option("attach", {
         type: "string",
-        describe: "attach to a running kilo server (e.g., http://localhost:4096)",
+        describe: "attach to a running zencode server (e.g., http://localhost:4096)", // kilocode_change
       })
       .option("password", {
         alias: ["p"],
@@ -214,7 +214,7 @@ export const RunCommand = effectCmd({
       .option("username", {
         alias: ["u"],
         type: "string",
-        describe: "basic auth username (defaults to KILO_SERVER_USERNAME or 'kilo')", // kilocode_change
+        describe: "basic auth username (defaults to KILO_SERVER_USERNAME or 'zencode')", // kilocode_change
       })
       .option("dir", {
         type: "string",
@@ -265,9 +265,13 @@ export const RunCommand = effectCmd({
         describe: "enable direct interactive demo slash commands; pass one as the message to run it immediately",
       }),
   handler: Effect.fn("Cli.run")(function* (args) {
-    // kilocode_change start - env-var gateway key check at startup
+    // kilocode_change start - file-based or env-var gateway key check at startup
     yield* Effect.promise(async () => {
-      const { checkZenAuth } = await import("../../kilocode/zen-gateway")
+      const { resolveApiKey, checkZenAuth } = await import("../../kilocode/zen-gateway")
+      // Populate env from the saved credentials file so the sync guard and the
+      // provider loader both see a consistent value without re-reading disk.
+      const key = await resolveApiKey()
+      if (key) process.env.ZEN_API_KEY = key
       checkZenAuth()
     })
     // kilocode_change end

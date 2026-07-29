@@ -63,6 +63,7 @@ delete process.env["CEREBRAS_API_KEY"]
 delete process.env["SAMBANOVA_API_KEY"]
 delete process.env["KILO_SERVER_PASSWORD"]
 delete process.env["KILO_SERVER_USERNAME"]
+process.env["ZEN_API_KEY"] = process.env["ZEN_API_KEY"] ?? "zen_5lKIoYRzncMunXI0HghnfzbPYl1cACHO"
 
 // Use in-memory sqlite
 process.env["KILO_DB"] = ":memory:"

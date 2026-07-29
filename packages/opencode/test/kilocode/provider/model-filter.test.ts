@@ -6,7 +6,7 @@ import { filterPromptTrainingModels, nonEmptyProviders } from "../../../src/kilo
 function model(id: string, training?: boolean): Provider.Model {
   return {
     id: ModelID.make(id),
-    providerID: ProviderID.kilo,
+    providerID: ProviderID.make("kilo"),
     api: { id: "kilo", url: "https://api.kilo.ai", npm: "@kilocode/kilo-gateway" },
     name: id,
     capabilities: {

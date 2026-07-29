@@ -174,17 +174,17 @@ describe("session routed model", () => {
 
     expect(
       KiloRoutedModel.readAuto(meta, {
-        providerID: ProviderID.kilo,
+        providerID: ProviderID.zen,
         modelID: "kilo-auto/efficient",
       }),
     ).toEqual({
-      providerID: ProviderID.kilo,
+      providerID: ProviderID.zen,
       modelID: ModelID.make("openai/gpt-5.5-20260423"),
     })
 
     expect(
       KiloRoutedModel.readAuto(meta, {
-        providerID: ProviderID.kilo,
+        providerID: ProviderID.zen,
         modelID: "openai/gpt-5.5",
       }),
     ).toBeUndefined()

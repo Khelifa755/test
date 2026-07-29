@@ -1871,6 +1871,62 @@ export const DockerfileLS: Info = {
   },
 }
 
+// kilocode_change start - built-in HTML, CSS, and JSON LSP servers
+export const HTML: Info = {
+  id: "html",
+  extensions: [".html", ".htm"],
+  root: async (_file, ctx) => ctx.directory,
+  async spawn(root, _ctx, flags) {
+    let binary = which("vscode-html-language-server")
+    if (!binary) {
+      if (flags.disableLspDownload) return
+      const resolved = await Npm.which("vscode-langservers-extracted", "vscode-html-language-server")
+      if (!resolved) return
+      binary = resolved
+    }
+    return {
+      process: spawn(binary, ["--stdio"], { cwd: root }),
+    }
+  },
+}
+
+export const CSS: Info = {
+  id: "css",
+  extensions: [".css", ".scss", ".less", ".sass"],
+  root: async (_file, ctx) => ctx.directory,
+  async spawn(root, _ctx, flags) {
+    let binary = which("vscode-css-language-server")
+    if (!binary) {
+      if (flags.disableLspDownload) return
+      const resolved = await Npm.which("vscode-langservers-extracted", "vscode-css-language-server")
+      if (!resolved) return
+      binary = resolved
+    }
+    return {
+      process: spawn(binary, ["--stdio"], { cwd: root }),
+    }
+  },
+}
+
+export const JsonLS: Info = {
+  id: "json",
+  extensions: [".json", ".jsonc"],
+  root: async (_file, ctx) => ctx.directory,
+  async spawn(root, _ctx, flags) {
+    let binary = which("vscode-json-language-server")
+    if (!binary) {
+      if (flags.disableLspDownload) return
+      const resolved = await Npm.which("vscode-langservers-extracted", "vscode-json-language-server")
+      if (!resolved) return
+      binary = resolved
+    }
+    return {
+      process: spawn(binary, ["--stdio"], { cwd: root }),
+    }
+  },
+}
+// kilocode_change end
+
 export const Gleam: Info = {
   id: "gleam",
   extensions: [".gleam"],
